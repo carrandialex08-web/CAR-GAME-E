@@ -181,8 +181,7 @@ function animate(){
       const pace=base*c.skill*(1+Math.sin(raceTime*.5+i)*.035);
       const previousT=c.t;
       c.t=(c.t+dt*pace)%TAU;
-      if(c.t<previousT)c.progress+=TAU;
-      c.progress=Math.max(c.progress,c.progress===undefined?c.t:c.progress);
+      c.progress+=dt*pace;
       placeCar(c,c.t,c.offset+Math.sin(raceTime+i)*.45);
     });
     if(keys.KeyE){keys.KeyE=false;speed*=.55;battery=Math.min(100,battery+12);$("pit-notice").textContent="⚡ PARADA RÁPIDA · +12% ENERGÍA";$("pit-notice").hidden=false;setTimeout(()=>$("pit-notice").hidden=true,1800);}
