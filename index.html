@@ -20,6 +20,20 @@
     <script type="module" src="./game.js"></script>
   </head>
   <body>
+    <div id="local-file-warning" style="display:none;position:fixed;z-index:9999;inset:0;background:#07111b;color:#f5f8fb;padding:28px;font:16px Arial,sans-serif;line-height:1.6">
+      <h1 style="color:#00e5ff">Falta iniciar el juego desde un servidor</h1>
+      <p>Has abierto este archivo directamente. Para que funcionen los módulos 3D, abre la carpeta completa con VS Code y usa la extensión <b>Live Server</b>, o publica el repositorio con GitHub Pages.</p>
+      <p>Asegúrate también de tener <b>index.html</b>, <b>style.css</b> y <b>game.js</b> en la misma carpeta.</p>
+      <p>Después abre la dirección local que te dé Live Server (normalmente <b>http://127.0.0.1:5500</b>).</p>
+    </div>
+    <script>
+      if (location.protocol === "file:") {
+        document.addEventListener("DOMContentLoaded", function () {
+          var warning = document.getElementById("local-file-warning");
+          if (warning) warning.style.display = "block";
+        });
+      }
+    </script>
     <main id="game">
       <div id="scene" aria-label="Circuito de carreras tridimensional"></div>
       <div class="vignette" aria-hidden="true"></div>
