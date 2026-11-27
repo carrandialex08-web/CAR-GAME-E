@@ -24,18 +24,33 @@ const colors = [0x00e5ff,0xff4d5a,0xffc247,0x9b7bff,0x65e58b,0xff8a42,0x43a6ff,0
 
 function makeCar(color, isPlayer=false) {
   const group = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(3.2,0.8,5.4), new THREE.MeshStandardMaterial({color, metalness:.55, roughness:.3}));
-  body.position.y=.75; group.add(body);
-  const nose = new THREE.Mesh(new THREE.BoxGeometry(1.25,.28,2.2), new THREE.MeshStandardMaterial({color:0x111923,metalness:.3,roughness:.4}));
-  nose.position.set(0,.52,-3.15); group.add(nose);
-  const cockpit = new THREE.Mesh(new THREE.SphereGeometry(.85,16,10), new THREE.MeshStandardMaterial({color:0x101a25,metalness:.6,roughness:.2}));
-  cockpit.scale.set(.85,.45,1.05); cockpit.position.set(0,1.15,.25); group.add(cockpit);
-  for (const x of [-1.72,1.72]) for (const z of [-1.7,1.7]) {
-    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.35,16), new THREE.MeshStandardMaterial({color:0x080a0d,roughness:.9}));
-    wheel.rotation.z=Math.PI/2; wheel.position.set(x,.48,z); group.add(wheel);
+  const paint = new THREE.MeshStandardMaterial({color, metalness:.62, roughness:.24});
+  const dark = new THREE.MeshStandardMaterial({color:0x101923, metalness:.45, roughness:.3});
+  const rubber = new THREE.MeshStandardMaterial({color:0x080a0d, roughness:.94});
+  // Rounded monocoque, tapered nose and sculpted side pods.
+  const hull = new THREE.Mesh(new THREE.SphereGeometry(1,24,16), paint);
+  hull.scale.set(1.05,.34,2.35); hull.position.set(0,.72,.15); group.add(hull);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(.66,3.35,20), paint);
+  nose.rotation.x=Math.PI/2; nose.scale.set(1,.72,1); nose.position.set(0,.68,-2.05); group.add(nose);
+  for (const x of [-.88,.88]) {
+    const pod = new THREE.Mesh(new THREE.SphereGeometry(1,20,14), paint);
+    pod.scale.set(.52,.3,1.38); pod.position.set(x,.67,.42); group.add(pod);
+    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.32,24), rubber);
+    wheel.rotation.z=Math.PI/2; wheel.position.set(x*1.52,.47,-1.28); group.add(wheel);
+    const rearWheel = wheel.clone(); rearWheel.position.z=1.48; group.add(rearWheel);
   }
-  const wing = new THREE.Mesh(new THREE.BoxGeometry(4.1,.18,.65), new THREE.MeshStandardMaterial({color:0x111820,metalness:.35}));
-  wing.position.set(0,.95,2.75); group.add(wing);
+  const cockpit = new THREE.Mesh(new THREE.SphereGeometry(.72,24,16), dark);
+  cockpit.scale.set(.78,.42,1.05); cockpit.position.set(0,1.02,.12); group.add(cockpit);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(.64,.055,8,24), new THREE.MeshStandardMaterial({color:0xb8c5ce,metalness:.8,roughness:.2}));
+  halo.scale.set(.85,.55,1); halo.position.set(0,1.16,.08); group.add(halo);
+  const frontWing = new THREE.Mesh(new THREE.BoxGeometry(4.05,.13,.48), dark);
+  frontWing.position.set(0,.48,-3.15); group.add(frontWing);
+  const rearWing = new THREE.Mesh(new THREE.BoxGeometry(3.35,.16,.55), dark);
+  rearWing.position.set(0,1,2.35); group.add(rearWing);
+  for(const x of [-1.4,1.4]) {
+    const fin=new THREE.Mesh(new THREE.BoxGeometry(.12,.28,1.05),paint);
+    fin.position.set(x,.82,1.75); group.add(fin);
+  }
   if(isPlayer) {
     const glow = new THREE.PointLight(0x00dfff,2,12); glow.position.set(0,1,-2); group.add(glow);
   }
@@ -93,14 +108,14 @@ function buildWorld() {
   scene.add(player.group);
   cars=[];
   for(let i=1;i<10;i++){
-    const c={group:makeCar(colors[i]),t:((10-i)*.012+TAU-.15)%TAU,offset:(i%2? -3.2:3.2),progress:-(i*.012),skill:.78+Math.random()*.2,finished:false};
+    const c={group:makeCar(colors[i]),t:((10-i)*.012+TAU-.15)%TAU,offset:(i%2? -3.2:3.2),progress:-(i*.012),skill:.9+Math.random()*.18,finished:false};
     scene.add(c.group); cars.push(c);
   }
   placeCar(player,player.t,player.offset); cars.forEach(c=>placeCar(c,c.t,c.offset));
 }
 function resetRace() {
   speed=0;battery=100;lap=1;angle=0;lane=0;raceTime=0;player.progress=0;player.finished=false;
-  player.t=0;cars.forEach((c,i)=>{c.t=(TAU-(i+1)*.025)%TAU;c.progress=-(i+1)*.025;c.finished=false;});
+  player.t=0;cars.forEach((c,i)=>{c.t=(TAU-(i+1)*.12)%TAU;c.progress=c.t-TAU;c.finished=false;});
   placeCar(player,0,0);cars.forEach(c=>placeCar(c,c.t,c.offset));
   ui.hud.hidden=false;ui.menu.hidden=true;ui.finish.hidden=true;ui.pause.hidden=true;ui.pauseBtn.hidden=false;
   ui.track && (ui.track.disabled=true);
@@ -148,25 +163,26 @@ function animate(){
     raceTime+=dt;
     const forward=keys.KeyW||keys.ArrowUp, reverse=keys.KeyS||keys.ArrowDown;
     boost=(keys.Space||keys.ShiftLeft||keys.ShiftRight)&&battery>1&&forward;
-    const accel=boost?5.8:3.6;
-    if(forward)speed=Math.min(speed+(accel*dt),boost?8.7:6.8);
+    const accel=boost?7.2:5.0;
+    if(forward)speed=Math.min(speed+(accel*dt),boost?11.5:9.2);
     else if(reverse)speed=Math.max(0,speed-6*dt);
     else speed=Math.max(0,speed-1.25*dt);
     const steering=(keys.KeyA||keys.ArrowLeft?-1:0)+(keys.KeyD||keys.ArrowRight?1:0);
     lane=THREE.MathUtils.clamp(lane+steering*dt*(1.9+speed*.16),-7,7);
     lane*=Math.pow(.985,dt*60);
     const old=player.t;
-    player.t=(player.t+speed*dt*.0095)%TAU;
+    player.t=(player.t+speed*dt*.018)%TAU;
     if(player.t<old){lap++;if(lap>totalLaps){player.progress=totalLaps*TAU;finish();}}
     player.progress=(lap-1)*TAU+player.t;
     if(boost)battery=Math.max(0,battery-9*dt);else battery=Math.min(100,battery+1.25*dt);
     placeCar(player,player.t,lane);
-    const difficulty=ui.difficulty.value;const base=difficulty==="easy"?.68:difficulty==="hard"?.92:.8;
+    const difficulty=ui.difficulty.value;const base=difficulty==="easy"?.105:difficulty==="hard"?.155:.13;
     cars.forEach((c,i)=>{
       const pace=base*c.skill*(1+Math.sin(raceTime*.5+i)*.035);
-      c.t=(c.t+dt*(.0065+pace*.0024))%TAU;
-      if(c.t<.01)c.progress+=TAU;
-      c.progress=Math.max(c.progress,c.t+(Math.floor((raceTime*(.0065+pace*.0024))/TAU)*TAU));
+      const previousT=c.t;
+      c.t=(c.t+dt*pace)%TAU;
+      if(c.t<previousT)c.progress+=TAU;
+      c.progress=Math.max(c.progress,c.progress===undefined?c.t:c.progress);
       placeCar(c,c.t,c.offset+Math.sin(raceTime+i)*.45);
     });
     if(keys.KeyE){keys.KeyE=false;speed*=.55;battery=Math.min(100,battery+12);$("pit-notice").textContent="⚡ PARADA RÁPIDA · +12% ENERGÍA";$("pit-notice").hidden=false;setTimeout(()=>$("pit-notice").hidden=true,1800);}
