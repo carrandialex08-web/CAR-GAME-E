@@ -111,12 +111,20 @@ function buildWorld() {
   }
   const centerLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(trackSamples.map(p=>new THREE.Vector3(p.x,.02,p.z))),new THREE.LineDashedMaterial({color:0xffffff,dashSize:2,gapSize:3,transparent:true,opacity:.35}));
   centerLine.computeLineDistances();scene.add(centerLine);
-  // Start/finish gantry and trackside lights.
+  // Continuous safety barriers give the street circuits a proper urban-race feel.
+  const railMat=new THREE.MeshStandardMaterial({color:0x697987,metalness:.72,roughness:.32});
+  for(const edge of [leftPts,rightPts]){
+    const railCurve=new THREE.CatmullRomCurve3(edge,true,"catmullrom",.15);
+    const rail=new THREE.Mesh(new THREE.TubeGeometry(railCurve,500,.34,7,true),railMat);
+    rail.position.y=.48;scene.add(rail);
+  }
+  // Start/finish gantry aligned with the actual first corner of each layout.
+  const startPoint=sampleTrack(0), startDir=tangent(0);
   const gantry=new THREE.Group();
-  const beam=new THREE.Mesh(new THREE.BoxGeometry(2,1,track.z*2+30),new THREE.MeshStandardMaterial({color:0x141d27,metalness:.7,roughness:.35}));
-  beam.position.set(track.x+2,8,0); gantry.add(beam);
-  const sign=new THREE.Mesh(new THREE.BoxGeometry(.5,2.2,15),new THREE.MeshStandardMaterial({color:0x00dfff,emissive:0x003344,emissiveIntensity:1.2}));
-  sign.position.set(track.x+2,7,0); gantry.add(sign); scene.add(gantry);
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(22,1,.8),new THREE.MeshStandardMaterial({color:0x141d27,metalness:.7,roughness:.35}));
+  beam.position.set(startPoint.x,8,startPoint.z);beam.rotation.y=Math.atan2(-startDir.x,-startDir.z);gantry.add(beam);
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(15,2.2,.35),new THREE.MeshStandardMaterial({color:0x00dfff,emissive:0x003344,emissiveIntensity:1.2}));
+  sign.position.set(startPoint.x,7,startPoint.z);sign.rotation.y=beam.rotation.y;gantry.add(sign);scene.add(gantry);
   for(let i=0;i<32;i++){
     const t=i/32*TAU,p=oval(t,14);
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(.18,.24,5,8),new THREE.MeshStandardMaterial({color:0x344452,metalness:.6}));
@@ -200,7 +208,6 @@ function animate(){
       const gap=c.progress-player.progress;
       const catchUp=THREE.MathUtils.clamp(-gap*.0018,-.025,.035);
       const pace=base*c.skill+catchUp+Math.sin(raceTime*.7+i)*.006;
-      const previousT=c.t;
       c.t=(c.t+dt*pace)%TAU;
       c.progress+=dt*pace;
       placeCar(c,c.t,c.offset+Math.sin(raceTime*.8+i)*1.25);
