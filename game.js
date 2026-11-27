@@ -197,7 +197,9 @@ function animate(){
     placeCar(player,player.t,lane);
     const difficulty=ui.difficulty.value;const base=difficulty==="easy"?.145:difficulty==="hard"?.205:.175;
     cars.forEach((c,i)=>{
-      const gap=player.progress-c.progress;\n      const catchUp=THREE.MathUtils.clamp(gap*.0018,-.025,.035);\n      const pace=base*c.skill+catchUp+Math.sin(raceTime*.7+i)*.006;
+      const gap=c.progress-player.progress;
+      const catchUp=THREE.MathUtils.clamp(-gap*.0018,-.025,.035);
+      const pace=base*c.skill+catchUp+Math.sin(raceTime*.7+i)*.006;
       const previousT=c.t;
       c.t=(c.t+dt*pace)%TAU;
       c.progress+=dt*pace;
