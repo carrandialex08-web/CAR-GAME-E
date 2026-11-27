@@ -1,0 +1,149 @@
+ <!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111b">
+    <meta name="description" content="Compite en una carrera eléctrica 3D de Fórmula E.">
+    <title>Electric Apex — Fórmula E</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+        }
+      }
+    </script>
+    <script type="module" src="./game.js"></script>
+  </head>
+  <body>
+    <main id="game">
+      <div id="scene" aria-label="Circuito de carreras tridimensional"></div>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Electric Apex inicio">
+          <span class="brand-mark">E<span>A</span></span>
+          <span class="brand-copy"><strong>ELECTRIC APEX</strong><small>FORMULA RACING</small></span>
+        </a>
+        <div class="race-status">
+          <span class="live-dot"></span>
+          <span id="race-state">SESIÓN DE CARRERA</span>
+        </div>
+        <button id="pause-button" class="icon-button" aria-label="Pausar carrera" title="Pausar (Esc)" hidden>Ⅱ</button>
+      </header>
+
+      <section class="hud" id="hud" aria-label="Datos de carrera" hidden>
+        <div class="hud-top">
+          <div class="hud-card lap-card">
+            <span class="eyebrow">VUELTA</span>
+            <div class="lap-value"><strong id="lap-number">1</strong><span>/ <span id="lap-total">3</span></span></div>
+            <div class="lap-track"><span id="lap-progress"></span></div>
+          </div>
+          <div class="hud-card position-card">
+            <span class="eyebrow">POSICIÓN</span>
+            <div class="position-value"><strong id="position-number">10</strong><span> / 10</span></div>
+            <span id="position-label" class="position-label">EN CARRERA</span>
+          </div>
+          <div class="hud-card circuit-card">
+            <span class="eyebrow">CIRCUITO</span>
+            <strong id="circuit-name">MONACO E-PRIX</strong>
+            <span id="difficulty-label" class="position-label">DIFICULTAD MEDIA</span>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="energy-card hud-card">
+            <div class="energy-heading"><span class="eyebrow">ENERGÍA</span><strong><span id="battery-number">100</span><small>%</small></strong></div>
+            <div class="battery-shell"><span id="battery-fill"></span><i></i></div>
+            <div class="energy-foot"><span>▰ <span id="energy-mode">RACE</span></span><span id="regen-label">RECUPERACIÓN ACTIVA</span></div>
+          </div>
+          <div class="speed-card hud-card">
+            <div class="speed-value"><strong id="speed-number">0</strong><span>KM/H</span></div>
+            <div class="speed-gear" id="gear-label">E</div>
+          </div>
+        </div>
+
+        <div class="leaderboard hud-card">
+          <div class="leaderboard-head"><span class="eyebrow">CLASIFICACIÓN</span><span id="leaderboard-lap">VUELTA 1</span></div>
+          <ol id="leaderboard-list"></ol>
+        </div>
+
+        <div class="track-notice" id="track-notice" hidden></div>
+        <div class="pit-notice" id="pit-notice" hidden></div>
+      </section>
+
+      <div id="menu-screen" class="screen">
+        <section class="menu-panel">
+          <div class="panel-kicker"><span class="live-dot"></span> TEMPORADA ELÉCTRICA · 2026</div>
+          <h1>LA CARRERA<br>EMPIEZA <span>AHORA.</span></h1>
+          <p class="intro">Diez pilotos. Una sola batería. Tu oportunidad de hacer historia.</p>
+
+          <div class="settings-grid">
+            <label class="setting">
+              <span class="eyebrow">CIRCUITO</span>
+              <select id="track-select">
+                <option value="monaco">Monaco E-Prix</option>
+                <option value="tokyo">Tokyo Street Circuit</option>
+                <option value="london">London E-Prix</option>
+              </select>
+            </label>
+            <label class="setting">
+              <span class="eyebrow">DIFICULTAD IA</span>
+              <select id="difficulty-select">
+                <option value="easy">Fácil</option>
+                <option value="medium" selected>Media</option>
+                <option value="hard">Difícil</option>
+              </select>
+            </label>
+            <label class="setting laps-setting">
+              <span class="eyebrow">VUELTAS</span>
+              <select id="laps-select">
+                <option value="2">2 vueltas</option>
+                <option value="3" selected>3 vueltas</option>
+                <option value="5">5 vueltas</option>
+              </select>
+            </label>
+          </div>
+
+          <button id="start-button" class="start-button">EMPEZAR CARRERA <span>↗</span></button>
+          <div class="controls-hint">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> CONDUCIR</span>
+            <span><kbd>ESPACIO</kbd> TURBO</span>
+            <span><kbd>E</kbd> BOXES</span>
+          </div>
+          <p class="menu-footnote">ELÉCTRICO. ESTRATÉGICO. IMPREDECIBLE.</p>
+        </section>
+        <div class="hero-caption"><span class="caption-line"></span><span>INSPIRADO EN LA NUEVA ERA DE LAS CARRERAS</span></div>
+      </div>
+
+      <div id="pause-screen" class="screen modal-screen" hidden>
+        <section class="modal-panel">
+          <span class="eyebrow">TÓMATE UN RESPIRO</span>
+          <h2>CARRERA<br><span>EN PAUSA</span></h2>
+          <p>Tu energía y tu posición te esperan.</p>
+          <button id="resume-button" class="start-button">VOLVER A LA CARRERA <span>↗</span></button>
+          <button id="restart-button" class="text-button">REINICIAR CARRERA</button>
+        </section>
+      </div>
+
+      <div id="finish-screen" class="screen modal-screen" hidden>
+        <section class="modal-panel">
+          <span class="eyebrow">BANDERA A CUADROS</span>
+          <h2 id="finish-title">¡GRAN<br><span>CARRERA!</span></h2>
+          <p id="finish-copy">Has cruzado la línea de meta.</p>
+          <div class="result-stat"><span>POSICIÓN FINAL</span><strong id="finish-position">1.º</strong></div>
+          <button id="again-button" class="start-button">OTRA CARRERA <span>↗</span></button>
+        </section>
+      </div>
+
+      <div id="error-screen" class="error-screen" hidden>
+        <strong>NO SE PUDO INICIAR EL JUEGO</strong>
+        <p id="error-message">Comprueba que tu navegador admita WebGL y tenga conexión a internet.</p>
+      </div>
+    </main>
+  </body>
+</html>
